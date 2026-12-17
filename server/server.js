@@ -17,6 +17,7 @@ const app = express();
 connectDB();
 
 app.use(helmet());
+app.set('trust proxy', 1);
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000', credentials: true }));
 
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100, message: { error: 'Too many requests, please try again later.' } });
@@ -30,6 +31,21 @@ app.use('/api/resume', resumeRoutes);
 app.use('/api/interview', interviewRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+
+// Serve React frontend in production
+if (process.env.NODE_ENV === 'production') {
+    const clientBuildPath = path.join(__dirname, '../client/build');
+
+    app.use(express.static(clientBuildPath));
+
+    app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api/')) {
+            return next();
+        }
+
+        res.sendFile(path.join(clientBuildPath, 'index.html'));
+    });
+}
 
 app.use(errorHandler);
 
