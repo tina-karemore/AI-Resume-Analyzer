@@ -5,7 +5,7 @@ const callAI = async (messages, systemPrompt = '', maxTokens = 2000) => {
   const useOpenRouter = !!process.env.OPENROUTER_API_KEY;
   const apiKey = useOpenRouter ? process.env.OPENROUTER_API_KEY : process.env.GROQ_API_KEY;
   const url = useOpenRouter ? OPENROUTER_API_URL : GROQ_API_URL;
-  const model = useOpenRouter ? 'google/gemma-4-31b-it:free' : 'llama-3.3-70b-versatile';
+  const model = useOpenRouter ? 'google/gemma-4-31b-it:free' : 'openai/gpt-oss-120b';
 
   const allMessages = [];
   if (systemPrompt) allMessages.push({ role: 'system', content: systemPrompt });
