@@ -20,7 +20,10 @@ const login = async (req, res, next) => {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ error: 'Please provide email and password' });
     const user = await User.findOne({ email }).select('+password');
-    if (!user || !(await user.comparePassword(password))) return res.status(401).json({ error: 'Invalid email or password' });
+    
+    const isMatch = await user.comparePassword(password);
+
+   if (!isMatch) return res.status(401).json({ error: 'Invalid email or password' });
     const token = generateToken(user._id);
     res.json({ token, user: { id: user._id, name: user.name, email: user.email, avatar: user.avatar } });
   } catch (error) { next(error); }
